@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="chalk-green">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b22">
+<title>졸업까지 · 파티클 에디션</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap');
+  :root {
+    color-scheme: dark;
+    --bg-a:#172b22; --bg-b:#102019; --bg-c:#192a20;
+    --chalk:#f4f3e9; --chalk-soft:#dfe7d9; --accent:#fff0ad;
+    --line:rgba(240,245,230,.2); --button:rgba(5,12,8,.58);
+    --glow:rgba(255,255,255,.17); --progress:#f4f3e9;
+  }
+  html[data-theme="chalk-green"] { color-scheme:dark; --bg-a:#172b22; --bg-b:#102019; --bg-c:#192a20; --chalk:#f4f3e9; --chalk-soft:#dfe7d9; --accent:#fff0ad; --line:rgba(240,245,230,.2); --button:rgba(5,12,8,.58); --glow:rgba(255,255,255,.17); --progress:#f4f3e9; }
+  html[data-theme="midnight-blue"] { color-scheme:dark; --bg-a:#172438; --bg-b:#0d1727; --bg-c:#1b2e49; --chalk:#f1f5ff; --chalk-soft:#c7d7f0; --accent:#9fe7ff; --line:rgba(170,215,255,.24); --button:rgba(5,13,27,.64); --glow:rgba(125,190,255,.2); --progress:#bceaff; }
+  html[data-theme="cream"] { color-scheme:light; --bg-a:#eee5d4; --bg-b:#d9cbb5; --bg-c:#f4ead9; --chalk:#514637; --chalk-soft:#756752; --accent:#9a7044; --line:rgba(91,67,42,.25); --button:rgba(255,250,241,.72); --glow:rgba(100,75,45,.13); --progress:#756047; }
+  html[data-theme="lavender"] { color-scheme:dark; --bg-a:#30283f; --bg-b:#211b2f; --bg-c:#3b3150; --chalk:#f5eeff; --chalk-soft:#d7c9ed; --accent:#e1c5ff; --line:rgba(220,190,255,.23); --button:rgba(17,12,27,.62); --glow:rgba(200,160,255,.18); --progress:#e1c5ff; }
+  html[data-theme="rose"] { color-scheme:dark; --bg-a:#432b35; --bg-b:#2d1d28; --bg-c:#513641; --chalk:#ffedf0; --chalk-soft:#f0cbd3; --accent:#ffd0ad; --line:rgba(255,205,220,.24); --button:rgba(30,13,21,.62); --glow:rgba(255,170,195,.17); --progress:#ffd5df; }
+  html[data-theme="mono"] { color-scheme:dark; --bg-a:#292b2e; --bg-b:#17191b; --bg-c:#34373a; --chalk:#fff; --chalk-soft:#d2d5d8; --accent:#f4f4f4; --line:rgba(255,255,255,.2); --button:rgba(7,8,9,.65); --glow:rgba(255,255,255,.16); --progress:#fff; }
+  html[data-theme="white"] { color-scheme:light; --bg-a:#fff; --bg-b:#fff; --bg-c:#fff; --chalk:#171717; --chalk-soft:#555; --accent:#111; --line:rgba(0,0,0,.13); --button:rgba(255,255,255,.94); --glow:rgba(0,0,0,.07); --progress:#222; }
+  html[data-theme="white"] body, html[data-theme="white"] .scene { background:#fff; color:#171717; }
+  html[data-theme="white"] .scene { box-shadow:none; }
+  html[data-theme="white"] .scene::before, html[data-theme="white"] .scene::after { opacity:0; }
+  html[data-theme="white"] .topline, html[data-theme="white"] .number, html[data-theme="white"] .prefix,
+  html[data-theme="white"] .label, html[data-theme="white"] .unit, html[data-theme="white"] .status,
+  html[data-theme="white"] .finish-message, html[data-theme="white"] .finish-sub { color:#171717; filter:none; text-shadow:none; }
+  html[data-theme="white"] .number { text-shadow:none; }
+  html[data-theme="white"] .counter-wrap::before { border-color:rgba(0,0,0,.12); box-shadow:0 0 45px rgba(0,0,0,.035); filter:none; }
+  html[data-theme="white"] .particle-canvas { opacity:.42; }
+  html[data-theme="white"] button, html[data-theme="white"] .theme-select { color:#171717; border-color:#ddd; background-color:rgba(255,255,255,.92); }
+  html[data-theme="white"] .settings-panel { background:rgba(255,255,255,.98); color:#171717; border-color:#ddd; }
+  html[data-theme="white"] .settings-panel .setting-field small, html[data-theme="white"] .settings-panel .field-title,
+  html[data-theme="white"] .settings-panel h2 { color:#333; }
+  html[data-theme="white"] .setting-select, html[data-theme="white"] .setting-field input[type=text] { background:#fff; color:#171717; border-color:#ddd; }
+  html[data-theme="white"] .eraser { filter:drop-shadow(0 3px 5px rgba(0,0,0,.15)); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; width:100%; min-width:280px; height:100%; overflow:hidden; }
+  body { font-family:"Gowun Dodum","Chalkboard","Comic Sans MS",cursive; background:var(--bg-b); color:var(--chalk); }
+  button, select { font:inherit; }
+  .scene {
+    position:relative; isolation:isolate; width:100%; height:100%; height:100dvh;
+    min-height:320px; overflow:hidden; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+    background:
+      radial-gradient(ellipse at 48% 45%, rgba(255,255,255,.065), transparent 56%),
+      radial-gradient(ellipse at 20% 25%, rgba(255,255,255,.035), transparent 42%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,255,255,.035), transparent 38%),
+      linear-gradient(135deg,var(--bg-a),var(--bg-b) 55%,var(--bg-c));
+    box-shadow:inset 0 0 110px rgba(0,0,0,.24);
+  }
+  .scene::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.2; pointer-events:none;
+    background-image:repeating-linear-gradient(2deg,transparent 0 3px,rgba(255,255,255,.04) 4px,transparent 5px 9px),repeating-linear-gradient(91deg,transparent 0 5px,rgba(0,0,0,.08) 6px,transparent 7px 13px); }
+  .scene::after { content:""; position:absolute; inset:0; z-index:-1; opacity:.1; pointer-events:none;
+    background:radial-gradient(circle at 30% 60%,var(--chalk) 0 1px,transparent 1.5px),radial-gradient(circle at 70% 35%,var(--chalk) 0 .8px,transparent 1.3px),radial-gradient(circle at 82% 72%,var(--chalk) 0 1px,transparent 1.6px); background-size:90px 90px; }
+  .topline { position:absolute; top:6.5%; max-width:90%; padding:0 12px; text-align:center; font-size:clamp(27px,5vw,52px); line-height:1.1; letter-spacing:.1em; font-weight:700; color:var(--accent); text-shadow:0 0 2px currentColor,0 0 14px var(--glow); filter:none; }
+  .hint { position:absolute; top:8%; right:4%; color:var(--chalk-soft); font-size:15px; letter-spacing:.1em; opacity:.72; }
+  .counter-wrap { position:relative; z-index:1; text-align:center; padding:2rem 1rem; margin-top:22px; min-width:min(90vw,700px); }
+  .counter-wrap::before { content:""; position:absolute; width:min(72vw,650px); aspect-ratio:1; border:1.5px dashed var(--line); border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-8deg); box-shadow:0 0 80px var(--glow),inset 0 0 60px var(--glow); z-index:-1; filter:none; }
+  .label { color:var(--chalk-soft); letter-spacing:.2em; font-size:clamp(18px,3vw,27px); margin-bottom:18px; text-shadow:0 0 2px currentColor; filter:none; }
+  .number { font-variant-numeric:tabular-nums; font-weight:700; font-size:clamp(112px,26vw,270px); line-height:.95; letter-spacing:-.06em; font-family:"Gowun Dodum","Chalkboard","Comic Sans MS",cursive; color:var(--chalk); text-shadow:0 1px 1px rgba(255,255,255,.12); filter:none; transition:none; transform:none; animation:none !important; opacity:1 !important; visibility:visible !important; user-select:none; }
+  .unit { margin-top:18px; font-size:clamp(18px,3vw,26px); letter-spacing:.25em; color:var(--chalk-soft); text-shadow:0 0 2px currentColor; filter:none; }
+  .progress-area { position:absolute; bottom:14%; width:min(420px,70vw); text-align:center; }
+  .progress-track { height:4px; background:var(--line); border-radius:9px; overflow:hidden; }
+  .progress { height:100%; width:0%; background:var(--progress); box-shadow:0 0 8px var(--glow); transition:width .08s linear; }
+  .status { margin-top:12px; color:var(--chalk-soft); font-size:16px; letter-spacing:.12em; text-shadow:0 0 2px currentColor; }
+  .dday { display:none; font-size:clamp(76px,19vw,190px); font-weight:700; letter-spacing:-.04em; color:var(--chalk); font-family:"Gowun Dodum","Chalkboard",cursive; text-shadow:0 0 3px currentColor,0 0 16px var(--glow); filter:none; animation:reveal .9s cubic-bezier(.16,1,.3,1) both; }
+  .dday-sub { display:none; margin-top:18px; letter-spacing:.18em; color:var(--chalk-soft); font-size:clamp(19px,3vw,27px); filter:none; }
+  .doodles { position:absolute; right:2.5%; bottom:2%; width:clamp(175px,22vw,270px); pointer-events:none; opacity:.88; filter:none; transform:rotate(-1deg); }
+  .doodle-card { fill:var(--button); stroke:var(--line); stroke-width:1.5; }
+  .doodle-heading { fill:var(--accent); font:700 25px "Gowun Dodum",cursive; letter-spacing:2px; }
+  .doodle-name { fill:var(--chalk); font:700 26px "Gowun Dodum",cursive; }
+  .doodle-decoration { stroke:var(--chalk-soft); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.72; }
+  .controls { position:absolute; bottom:3.5%; z-index:3; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:9px; max-width:96%; }
+  button, .theme-select { border:1px solid var(--line); background:var(--button); color:var(--chalk); border-radius:999px; padding:9px 15px; font-size:17px; letter-spacing:.04em; cursor:pointer; backdrop-filter:blur(10px); transition:background .15s ease,transform .1s ease; }
+  button:hover { background:var(--glow); } button:active { transform:scale(.96); }
+  button:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .theme-select { appearance:none; padding-right:34px; background-image:linear-gradient(45deg,transparent 50%,var(--chalk) 50%),linear-gradient(135deg,var(--chalk) 50%,transparent 50%); background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
+  .theme-wrap { display:flex; align-items:center; gap:6px; color:var(--chalk-soft); font-size:16px; }
+  .flash { animation:flash .6s ease; }
+  @keyframes reveal { from{opacity:0;transform:scale(.6)} to{opacity:1;transform:scale(1)} }
+  @keyframes flash { 0%,100%{filter:brightness(1)} 40%{filter:brightness(1.65)} }
+  .counter-wrap { animation:counterFadeIn 1.15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes counterFadeIn { from{opacity:0;transform:translateY(12px) scale(.975)} to{opacity:1;transform:translateY(0) scale(1)} }
+  .finish-message { animation:finishSoftIn 1.25s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes finishSoftIn { from{opacity:0;transform:translateY(10px) scale(.96)} to{opacity:1;transform:translateY(0) scale(1)} }
+  /* 집중 모드: 전체화면에서는 숫자 또는 D-DAY 외의 요소를 전부 숨김 */
+  .scene:fullscreen, .scene.focus-mode { background:linear-gradient(135deg,var(--bg-a),var(--bg-b) 55%,var(--bg-c)); }
+  .scene:fullscreen .topline, .scene:fullscreen .hint, .scene:fullscreen .label, .scene:fullscreen .unit,
+  .scene:fullscreen .progress-area, .scene:fullscreen .dday-sub, .scene:fullscreen .controls,
+  .scene.focus-mode .topline, .scene.focus-mode .hint, .scene.focus-mode .label, .scene.focus-mode .unit,
+  .scene.focus-mode .progress-area, .scene.focus-mode .dday-sub, .scene.focus-mode .controls { display:none !important; }
+  .scene:fullscreen .counter-wrap, .scene.focus-mode .counter-wrap { margin:0; padding:0; min-width:0; width:100%; display:flex; justify-content:center; align-items:center; }
+  .scene:fullscreen .counter-wrap::before, .scene.focus-mode .counter-wrap::before { display:none; }
+  .scene:fullscreen .number, .scene.focus-mode .number { font-size:clamp(130px,36vw, min(52vh, 420px)); line-height:1; }
+  .scene:fullscreen.is-finished .dday, .scene.focus-mode.is-finished .dday { display:block !important; font-size:clamp(90px,24vw,min(48vh,250px)); }
+  .scene:fullscreen.is-finished .counter-wrap, .scene.focus-mode.is-finished .counter-wrap { display:none !important; }
+  .scene:fullscreen { width:100vw; height:100vh; height:100dvh; }
+  @media(max-width:700px) {
+    .topline { top:5%; font-size:clamp(25px,7vw,38px); }
+    .hint { display:none; }
+    .counter-wrap { margin-top:0; padding:1.5rem .5rem; min-width:95vw; }
+    .number { font-size:clamp(108px,34vw,210px); }
+    .counter-wrap::before { width:min(90vw,520px); }
+    .progress-area { bottom:17%; width:75vw; }
+    .doodles { right:2%; bottom:1.5%; width:clamp(145px,35vw,205px); }
+    .controls { bottom:max(8px,env(safe-area-inset-bottom)); gap:6px; }
+    button,.theme-select { padding:8px 11px; font-size:15px; }
+    .theme-wrap { font-size:14px; }
+  }
+  @media(max-height:560px) {
+    .topline { top:3%; font-size:clamp(21px,4vw,34px); }
+    .counter-wrap { padding:1rem .5rem; margin-top:10px; }
+    .number { font-size:min(27vh,155px); }
+    .label { margin-bottom:8px; }
+    .progress-area { bottom:14%; }
+    .doodles { width:145px; opacity:.68; }
+    .controls { bottom:1.5%; }
+  }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+
+  /* 자연스러운 칠판 마감과 D-1 분필 지우개 연출 */
+  .scene { background:
+    radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.055),transparent 60%),
+    repeating-linear-gradient(1deg,transparent 0 7px,rgba(255,255,255,.012) 8px,transparent 10px 15px),
+    linear-gradient(135deg,var(--bg-a),var(--bg-b) 55%,var(--bg-c)); }
+  .scene::before { opacity:.28; background-image:
+    repeating-linear-gradient(0deg,transparent 0 4px,rgba(255,255,255,.018) 5px,transparent 6px 11px),
+    repeating-linear-gradient(90deg,transparent 0 13px,rgba(0,0,0,.035) 14px,transparent 15px 23px); }
+  .number-line { display:flex; align-items:baseline; justify-content:center; gap:.025em; white-space:nowrap; }
+  .prefix { font-size:clamp(64px,14vw,140px); color:var(--chalk-soft); opacity:.92; filter:none; }
+  .number { display:inline-block; }
+  /* 마지막 장면: 숫자 영역만 지우고, 새 문구는 분필로 써 내려가듯 드러냅니다. */
+  .finish-stage { display:none; position:absolute; inset:0; z-index:2; align-items:center; justify-content:center; flex-direction:column; text-align:center; pointer-events:none; }
+  .finish-message { opacity:0; max-width:92vw; font-size:clamp(48px,13vw,150px); line-height:1.12; font-weight:700; color:var(--accent); filter:none; text-shadow:0 1px 2px rgba(255,255,255,.18),0 0 6px var(--glow); transform:scale(.97); clip-path:inset(0 100% 0 0); }
+  .finish-sub { opacity:0; max-width:90vw; margin-top:12px; font-size:clamp(20px,4vw,34px); color:var(--chalk-soft); filter:none; }
+  .counter-wrap.erase-target { width:min(92vw,700px); min-width:0; margin:0; padding:0; }
+  .counter-wrap.erase-target::before,.counter-wrap.erase-target .label,.counter-wrap.erase-target .unit { display:none !important; }
+  .counter-wrap.erase-target .number-line { min-height:1.18em; }
+  .counter-wrap.erase-target .prefix { font-size:clamp(66px,14vw,140px); }
+  .counter-wrap.erase-target .number { font-size:clamp(112px,26vw,270px); }
+  .eraser { display:none !important; position:absolute; z-index:4; width:clamp(100px,22vw,210px); height:clamp(35px,7vw,64px); left:-35%; top:50%; opacity:0; border-radius:8px 9px 7px 8px;
+    background:linear-gradient(180deg,#d9d2bd 0%,#a9a18f 18%,#6e685d 22%,#4d493f 100%);
+    box-shadow:0 7px 13px rgba(0,0,0,.38),inset 0 2px 2px rgba(255,255,255,.35); transform:rotate(-7deg); pointer-events:none; }
+  .eraser::after { content:""; position:absolute; left:8%; right:8%; top:-5px; height:9px; border-radius:5px; background:#e7e0cf; box-shadow:0 1px 2px rgba(0,0,0,.3); }
+  .eraser::before { content:""; position:absolute; left:-24%; right:-24%; top:30%; height:150%; opacity:0; background:radial-gradient(ellipse,rgba(238,238,220,.32),transparent 68%); filter:blur(7px); }
+  /* 지우개가 지나간 실제 궤적만 마스크로 지웁니다. */
+  .scene.wiping .counter-wrap { -webkit-mask: url(#eraseMask); mask: url(#eraseMask); }
+  .scene.wiping .eraser { opacity:1; }
+  .scene.wiping .eraser::before { opacity:.65; }
+  .scene.wiping .finish-message { animation:chalkWrite 1.65s 3.95s cubic-bezier(.2,.75,.25,1) forwards; }
+  .scene.wiping .finish-sub { animation:chalkSubIn .8s 5.35s ease-out forwards; }
+  @keyframes chalkWrite { 0%{opacity:.15;clip-path:inset(0 100% 0 0);transform:scale(.985);filter:none} 35%{opacity:.8} 100%{opacity:1;clip-path:inset(0 0 0 0);transform:scale(1);filter:none} }
+  @keyframes chalkSubIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .start-count { display:none; position:absolute; inset:0; z-index:9; align-items:center; justify-content:center; background:rgba(0,0,0,.18); color:var(--chalk); font-size:clamp(100px,30vw,280px); font-weight:700; text-shadow:0 1px 2px var(--glow); filter:none; }
+  .settings-shade { display:none; position:absolute; inset:0; z-index:10; background:rgba(0,0,0,.45); }
+  .settings-panel { position:absolute; z-index:11; top:0; right:0; width:min(420px,94vw); height:100%; overflow-y:auto; padding:20px 18px max(24px,env(safe-area-inset-bottom)); background:var(--bg-b); border-left:1px solid var(--line); box-shadow:-12px 0 35px rgba(0,0,0,.28); transform:translateX(105%); transition:transform .25s ease; color:var(--chalk); font-family:system-ui,sans-serif; }
+  .settings-panel.open { transform:translateX(0); }
+  .settings-shade.open { display:block; }
+  .settings-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
+  .settings-head h2 { font-size:21px; margin:0; }
+  .settings-panel button,.settings-panel input,.settings-panel select { font-family:system-ui,sans-serif; }
+  .setting-field { display:block; margin:0 0 22px; font-size:15px; font-weight:650; }
+  .setting-field strong { float:right; color:var(--accent); }
+  .setting-field input[type=range] { width:100%; display:block; margin:14px 0 5px; accent-color:var(--accent); }
+  .setting-field small { display:block; color:var(--chalk-soft); opacity:.78; font-size:12px; line-height:1.5; font-weight:400; margin-top:7px; }
+  .field-title { display:block; margin-bottom:10px; }
+  .preset-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+  .preset-grid .preset { min-width:0; padding:10px 7px; border-radius:12px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; text-align:left; white-space:normal; }
+  .preset-grid .preset.selected { border-color:var(--accent); background:var(--glow); box-shadow:inset 0 0 0 1px var(--accent); }
+  .preset b { font-size:13px; }
+  .preset small { font-size:10px; line-height:1.3; opacity:.8; }
+  .pace-preview { display:flex; align-items:center; gap:8px; color:var(--chalk-soft); font-size:11px; }
+  .pace-curve { height:44px; flex:1; display:flex; align-items:flex-end; gap:3px; padding:0 4px; }
+  .pace-curve i { flex:1; border-radius:4px 4px 0 0; background:var(--accent); opacity:.85; }
+  .pace-curve i:nth-child(1){height:12%}.pace-curve i:nth-child(2){height:25%}.pace-curve i:nth-child(3){height:48%}.pace-curve i:nth-child(4){height:76%}.pace-curve i:nth-child(5){height:100%}.pace-curve i:nth-child(6){height:78%}.pace-curve i:nth-child(7){height:48%}.pace-curve i:nth-child(8){height:25%}.pace-curve i:nth-child(9){height:12%}
+  .setting-select,.setting-field input[type=text] { width:100%; margin-top:9px; border:1px solid var(--line); border-radius:10px; background:var(--button); color:var(--chalk); padding:11px 12px; font-size:15px; }
+  .toggle-field { display:flex; align-items:center; gap:9px; margin:8px 0 20px; font-size:14px; }
+  .toggle-field input { accent-color:var(--accent); width:18px; height:18px; }
+  .settings-actions button { width:100%; background:var(--accent); color:var(--bg-b); font-weight:750; border:0; }
+  .scene:fullscreen .settings-panel,.scene:fullscreen .settings-shade,.scene:fullscreen .controls,
+  .scene.focus-mode .settings-panel,.scene.focus-mode .settings-shade,.scene.focus-mode .controls { display:none !important; }
+  .scene:fullscreen .start-count,.scene.focus-mode .start-count { display:flex; }
+  .scene:fullscreen .finish-stage,.scene.focus-mode .finish-stage { display:flex; }
+  .scene:fullscreen .finish-message,.scene.focus-mode .finish-message { font-size:clamp(70px,19vw,min(45vh,230px)); }
+  @media(max-width:700px) { .prefix{font-size:clamp(48px,13vw,90px)} .settings-panel{padding-top:max(18px,env(safe-area-inset-top))} }
+
+
+  /* 파티클 에디션: 은은한 분필 가루와 빛 입자 */
+  .particle-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+  .particle-edition .counter-wrap,.particle-edition .topline,.particle-edition .hint,
+  .particle-edition .progress-area,.particle-edition .controls,.particle-edition .finish-stage,
+  .particle-edition .eraser,.particle-edition .doodles,.particle-edition .settings-panel,
+  .particle-edition .settings-shade,.particle-edition .start-count{z-index:2}
+  .particle-edition .counter-wrap::before{animation:haloDrift 9s ease-in-out infinite alternate}
+  @keyframes haloDrift{from{transform:translate(-50%,-50%) scale(.96) rotate(-8deg);opacity:.55}to{transform:translate(-50%,-50%) scale(1.04) rotate(4deg);opacity:1}}
+  .particle-edition .number{ text-shadow:0 1px 1px rgba(255,255,255,.12); animation:none!important; opacity:1!important; }
+  @media(prefers-reduced-motion:reduce){.particle-edition .counter-wrap::before,.particle-edition .number,.particle-edition .counter-wrap,.particle-edition .finish-message{animation:none!important}.particle-edition .number{transition:none!important}}
+
+
+  /* V8: 작은 화면에서도 숫자와 마지막 문구가 잘리지 않도록 크기와 폭을 제한 */
+  .counter-wrap { width:min(94vw,900px); min-width:0; box-sizing:border-box; }
+  .number-line { max-width:100%; }
+  .number { font-size:clamp(76px,19vw,210px); }
+  .prefix { font-size:clamp(42px,10vw,105px); }
+  .finish-stage { box-sizing:border-box; padding:24px 5vw; width:100%; overflow:hidden; }
+  .finish-message { width:100%; max-width:90vw; font-size:clamp(34px,7.5vw,104px); line-height:1.2; overflow-wrap:anywhere; word-break:keep-all; }
+  .finish-sub { width:100%; max-width:88vw; font-size:clamp(16px,3.5vw,26px); line-height:1.5; overflow-wrap:anywhere; word-break:keep-all; }
+  .scene:fullscreen .finish-message,.scene.focus-mode .finish-message { font-size:clamp(32px,8vw,min(13vh,100px)); max-width:90vw; }
+  .scene:fullscreen .number,.scene.focus-mode .number { font-size:clamp(76px,20vw,min(34vh,230px)); }
+  @media(max-width:700px) {
+    .counter-wrap { width:96vw; min-width:0; padding:1rem .25rem; }
+    .number { font-size:clamp(68px,19vw,140px); }
+    .prefix { font-size:clamp(38px,10vw,72px); }
+    .finish-message { font-size:clamp(30px,8vw,58px); max-width:90vw; }
+    .finish-sub { font-size:clamp(15px,4vw,21px); max-width:88vw; }
+  }
+  /* V9 안정화: 카운트 숫자는 항상 표시하고 밝기/투명도 변화 및 반복 애니메이션을 금지 */
+  .number, .particle-edition .number {
+    animation:none !important;
+    transition:none !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    filter:none !important;
+    will-change:auto !important;
+  }
+</style>
+</head>
+<body>
+<!-- SVG 마스크는 숫자 지우기 연출에 사용합니다. 글자는 왜곡하지 않고 깔끔하게 표시합니다. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="chalk-heavy" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="19" result="dust"/>
+      <feColorMatrix in="dust" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.6 1.55" result="mask"/>
+      <feComposite in="rough" in2="mask" operator="in"/>
+    </filter>
+    <filter id="chalk-soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <mask id="eraseMask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1">
+      <rect x="0" y="0" width="1" height="1" fill="white"/>
+      <path id="erasePath" d="M -0.2 0.2" fill="none" stroke="black" stroke-width="0.22" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+</svg>
+
+<main class="scene particle-edition" id="scene">
+  <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+  <div class="topline" id="topline"></div>
+  <div class="hint" id="hint"></div>
+
+  <section class="counter-wrap" id="counterWrap" aria-live="polite">
+    <div class="label" id="numberLabel"></div>
+    <div class="number-line"><span class="prefix" id="prefix">D-</span><span class="number" id="number">365</span></div>
+    <div class="unit" id="numberUnit"></div>
+  </section>
+
+  <div class="finish-stage" id="finishStage" aria-live="assertive">
+    <div class="finish-message" id="finishMessage">졸업 당일</div>
+    <div class="finish-sub" id="ddaySub"></div>
+  </div>
+  <div class="eraser" id="eraser" aria-hidden="true"></div>
+
+  <div class="start-count" id="startCount" aria-live="assertive"></div>
+
+  <div class="progress-area" id="progressArea">
+    <div class="progress-track"><div class="progress" id="progress"></div></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button id="playBtn" type="button">Ⅱ 일시정지</button>
+    <button id="restartBtn" type="button">↻ 처음부터</button>
+    <button id="skipBtn" type="button">D-DAY 미리보기</button>
+    <button id="settingsBtn" type="button">⚙ 설정</button>
+    <button id="fsBtn" type="button">⛶ 전체화면 시작</button>
+  </div>
+
+  <div class="settings-shade" id="settingsShade"></div>
+  <aside class="settings-panel" id="settingsPanel" aria-label="카운트다운 설정">
+    <div class="settings-head"><h2>카운트다운 설정</h2><button id="closeSettings" type="button">닫기 ✕</button></div>
+    <label class="setting-field">시작 숫자 <strong id="startValue">365</strong>
+      <input id="startDay" type="range" min="10" max="1000" step="1" value="365">
+      <small>10부터 1000까지 선택할 수 있어요.</small>
+    </label>
+    <div class="setting-field">
+      <span class="field-title">속도 프리셋</span>
+      <div class="preset-grid">
+        <button type="button" class="preset" data-preset="short"><b>빠르게</b><small>전체 8초 · 빠른 전개</small></button>
+        <button type="button" class="preset selected" data-preset="normal"><b>보통</b><small>전체 15초 · 자연스러운 전개</small></button>
+        <button type="button" class="preset" data-preset="cinematic"><b>영화처럼</b><small>전체 24초 · 여유 있는 전개</small></button>
+      </div>
+      <small>세 가지 모두 처음엔 점점 빨라지고, 중간 이후 점점 느려져요.</small>
+    </div>
+    <label class="setting-field">영상 길이 직접 설정 <strong><span id="durationValue">15</span>초</strong>
+      <input id="durationRange" type="range" min="1" max="180" step="0.5" value="15">
+      <input id="durationNumber" type="number" min="1" max="300" step="0.5" value="15" inputmode="decimal" aria-label="영상 길이(초)">
+      <small>1초부터 300초까지 0.5초 단위로 조절할 수 있어요. 프리셋을 누르면 해당 시간으로 설정됩니다.</small>
+    </label>
+    <div class="setting-field">
+      <span class="field-title">속도 흐름</span>
+      <div class="pace-preview"><span>천천히</span><div class="pace-curve"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>천천히</span></div>
+      <small>초반 가속 → 중간 최고 속도 → 후반 감속으로 부드럽게 연결됩니다.</small>
+    </div>
+    <label class="setting-field">테마
+      <select class="theme-select setting-select" id="themeSelect">
+        <option value="chalk-green">칠판 그린</option>
+        <option value="midnight-blue">미드나이트 블루</option>
+        <option value="cream">크림 베이지</option>
+        <option value="lavender">라벤더</option>
+        <option value="rose">로즈 핑크</option>
+        <option value="mono">모노크롬</option>
+        <option value="white">화이트 · 검정 글자</option>
+      </select>
+      <small>글자와 칠판 배경이 함께 바뀝니다.</small>
+    </label>
+    <label class="setting-field">마지막에 나타날 문구
+      <input id="finishTextInput" type="text" maxlength="36" value="졸업 당일">
+    </label>
+    <label class="setting-field">완료 보조 문구
+      <input id="finishSubInput" type="text" maxlength="60" value="함께한 모든 순간을 기억할게요">
+    </label>
+    <div class="setting-field">
+      <span class="field-title">파티클 효과</span>
+      <select class="setting-select" id="particleMode">
+        <option value="off">사용 안 함</option>
+        <option value="float">은은하게 떠다니기</option>
+        <option value="burst">마지막 순간에만 흩날리기</option>
+        <option value="both" selected>떠다니기 + 마지막 효과</option>
+      </select>
+      <small>화면에 떠다니는 분필 가루와 마지막 순간의 반짝임을 선택할 수 있어요.</small>
+    </div>
+    <label class="setting-field">파티클 강도 <strong id="particleIntensityValue">100%</strong>
+      <input id="particleIntensity" type="range" min="0" max="200" step="5" value="100">
+      <small>0%는 파티클이 보이지 않고, 200%는 입자 수와 움직임이 더 풍성해져요.</small>
+    </label>
+    <label class="toggle-field"><input id="eraserToggle" type="checkbox" checked> 분필지우개로 D-1 지우기</label>
+    <div class="settings-actions"><button id="applySettings" type="button">설정 적용</button></div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const scene=$('scene'), number=$('number'), prefix=$('prefix'), status=$('status'), progress=$('progress');
+  const counterWrap=$('counterWrap'), finishStage=$('finishStage'), finishMessage=$('finishMessage'), ddaySub=$('ddaySub');
+  const playBtn=$('playBtn'), fsBtn=$('fsBtn'), themeSelect=$('themeSelect'), startCount=$('startCount');
+  const KEY='graduationChalkSettingsV3';
+  const presets={
+    short:{duration:8,accel:.42},
+    normal:{duration:15,accel:.44},
+    cinematic:{duration:24,accel:.46}
+  };
+  const defaults={startDay:365,preset:'normal',duration:15,theme:'chalk-green',finishText:'졸업 당일',finishSub:'함께한 모든 순간을 기억할게요',eraser:true,particleMode:'both',particleIntensity:100};
+  let settings={...defaults};
+  try{settings={...settings,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+  settings.startDay=Math.max(10,Math.min(1000,Number(settings.startDay)||365));
+  if(!presets[settings.preset])settings.preset='normal';
+  settings.duration=Math.max(1,Math.min(300,Number(settings.duration)||presets[settings.preset].duration));
+  let startedAt=0,elapsedBeforePause=0,paused=false,finished=false,lastDay=settings.startDay,raf=0,countdownTimer=0,finishTimer=0;
+  const duration=()=>Math.max(1,Math.min(300,Number(settings.duration)||15));
+
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(settings))}catch(e){}}
+  function applyTheme(name,saveIt=true){
+    const valid=['chalk-green','midnight-blue','cream','lavender','rose','mono','white'];
+    settings.theme=valid.includes(name)?name:'chalk-green';
+    document.documentElement.dataset.theme=settings.theme;
+    themeSelect.value=settings.theme;
+    document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg-a').trim();
+    if(saveIt)save();
+  }
+  function syncSettings(){
+    $('startDay').value=settings.startDay;$('startValue').textContent=settings.startDay;
+    $('durationRange').value=Math.min(180,settings.duration);$('durationNumber').value=settings.duration;$('durationValue').textContent=settings.duration;
+    $('finishTextInput').value=settings.finishText;$('finishSubInput').value=settings.finishSub;
+    $('eraserToggle').checked=settings.eraser;themeSelect.value=settings.theme;
+    $('particleMode').value=settings.particleMode||'both';$('particleIntensity').value=settings.particleIntensity??100;$('particleIntensityValue').textContent=(settings.particleIntensity??100)+'%';
+    document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('selected',b.dataset.preset===settings.preset));
+  }
+  function openSettings(){ $('settingsPanel').classList.add('open');$('settingsShade').classList.add('open'); }
+  function closeSettings(){ $('settingsPanel').classList.remove('open');$('settingsShade').classList.remove('open'); }
+  function resetVisual(){
+    finished=false;paused=false;elapsedBeforePause=0;lastDay=settings.startDay;
+    scene.classList.remove('is-finished','wiping','flash');
+    counterWrap.style.display='block';counterWrap.style.clipPath='';counterWrap.style.mask='';counterWrap.style.webkitMask='';$('erasePath').setAttribute('d','');cancelAnimationFrame(eraseFrame);counterWrap.classList.remove('erase-target');finishStage.style.display='none';$('eraser').style.display='';$('eraser').style.opacity='0';$('eraser').style.transform='rotate(-7deg)';
+    $('progressArea').style.display='block';$('topline').style.display='';
+    prefix.textContent='D-';number.textContent=settings.startDay.toLocaleString('ko-KR');
+    number.style.opacity='1';progress.style.width='0%';
+    finishMessage.textContent=settings.finishText;ddaySub.textContent=settings.finishSub;
+    $('playBtn').textContent='Ⅱ 일시정지';
+    status.textContent='COUNTDOWN READY';
+  }
+  // 속도는 0에서 시작해 중앙에서 가장 빨라진 뒤, 끝에서 다시 0으로 부드럽게 감속.
+  function smoothPeakProgress(t){
+    const accel=presets[settings.preset].accel;
+    if(t<accel){const x=t/accel;return .5*Math.pow(x,2);}
+    const x=(t-accel)/(1-accel);
+    return .5+.5*(1-Math.pow(1-x,2));
+  }
+  function dayAt(elapsed){
+    const t=Math.max(0,Math.min(1,elapsed/duration()));
+    const progress=smoothPeakProgress(t);
+    return Math.max(1,Math.round(settings.startDay*(1-progress)));
+  }
+  function update(now){
+    if(paused||finished)return;
+    const elapsed=elapsedBeforePause+(now-startedAt)/1000;
+    const t=Math.min(1,elapsed/duration()),day=dayAt(elapsed);
+    if(day!==lastDay){
+      // 숫자는 투명도/밝기 애니메이션 없이 즉시 교체해 깜빡임과 순간 실종을 방지합니다.
+      number.textContent=day.toLocaleString('ko-KR');
+      number.style.opacity='1';
+      number.style.visibility='visible';
+      number.style.filter='none';
+      lastDay=day;
+    }
+    progress.style.width=(t*100)+'%';
+    status.textContent=`점점 빨라졌다가 느려집니다 · D-${day}`;
+    if(t>=1){number.textContent='1';lastDay=1;showFinish();return;}
+    raf=requestAnimationFrame(update);
+  }
+  function start(){
+    if(finished)return;
+    startedAt=performance.now();paused=false;playBtn.textContent='Ⅱ 일시정지';
+    if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(update);
+  }
+  function restart(){
+    if(countdownTimer)clearInterval(countdownTimer);
+    resetVisual();start();
+  }
+  let eraseFrame=0;
+  function animateRealErase(){
+    const path=$('erasePath'), eraser=$('eraser');
+    // 지우개 그림은 표시하지 않고, D-1 글자 위를 위아래로 5회 빠르게 훑는 마스크만 움직입니다.
+    const points=[
+      [-.04,.02],[.07,.98],[.18,.02],[.29,.98],[.40,.02],
+      [.51,.98],[.62,.02],[.73,.98],[.84,.02],[.95,.98],[1.06,.02]
+    ];
+    const total=1350, started=performance.now();
+    const sceneRect=scene.getBoundingClientRect();
+    const wrapRect=counterWrap.getBoundingClientRect();
+    const draw=(now)=>{
+      const raw=Math.min(1,(now-started)/total);
+      // 처음부터 끝까지 일정하게 빠르게 움직이되 끝에서만 살짝 정지합니다.
+      const eased=raw<.94 ? raw/.94 : 1-Math.pow(1-raw,2)*.06;
+      const scaled=Math.min(points.length-1,eased*(points.length-1));
+      const idx=Math.min(points.length-2,Math.floor(scaled));
+      const local=scaled-idx;
+      const x=points[idx][0]+(points[idx+1][0]-points[idx][0])*local;
+      const y=points[idx][1]+(points[idx+1][1]-points[idx][1])*local;
+      let d=`M ${points[0][0]} ${points[0][1]}`;
+      for(let i=1;i<=idx;i++) d+=` L ${points[i][0]} ${points[i][1]}`;
+      d+=` L ${x} ${y}`;
+      path.setAttribute('d',d);
+      const px=wrapRect.left+x*wrapRect.width-sceneRect.left;
+      const py=wrapRect.top+y*wrapRect.height-sceneRect.top;
+      eraser.style.left=`${px}px`; eraser.style.top=`${py}px`;
+      const dx=points[idx+1][0]-points[idx][0],dy=points[idx+1][1]-points[idx][1];
+      eraser.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy*wrapRect.height,dx*wrapRect.width)*180/Math.PI}deg)`;
+      eraser.style.opacity=raw<.985?'1':'0';
+      if(raw<1) eraseFrame=requestAnimationFrame(draw);
+      else eraser.style.opacity='0';
+    };
+    cancelAnimationFrame(eraseFrame);
+    eraseFrame=requestAnimationFrame(draw);
+  }
+
+  // 가벼운 파티클: 화면 크기에 맞춰 입자 수를 제한하고, 지우개 장면에서는 분필 먼지를 흩뿌립니다.
+  (function initParticles(){
+    const canvas=document.getElementById('particleCanvas'); if(!canvas)return;
+    const ctx=canvas.getContext('2d'); if(!ctx)return;
+    const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w=0,h=0,particles=[],last=0,rafParticle=0;
+    const palette=['rgba(255,255,255,','rgba(255,240,173,','rgba(220,235,220,'];
+    let particleMode='both', intensity=1;
+    window.__setParticleSettings=(mode,value)=>{particleMode=['off','float','burst','both'].includes(mode)?mode:'both';intensity=Math.max(0,Math.min(2,Number(value)/100||0));resize();};
+    function resize(){const dpr=Math.min(window.devicePixelRatio||1,1.7);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.round(Math.min(65,Math.max(24,Math.round(w*h/18000)))*intensity);particles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:.6+Math.random()*1.8,v:.12+Math.random()*.38,a:.18+Math.random()*.48,phase:Math.random()*6.28,tw:Math.random()*.018}));}
+    function addBurst(x,y,n=18){if(particleMode==='off'||particleMode==='float'||intensity<=0)return;n=Math.round(n*intensity);for(let i=0;i<n;i++){const ang=Math.random()*Math.PI*2,spd=.6+Math.random()*2.3;particles.push({x,y,r:.7+Math.random()*2.1,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,life:1,decay:.012+Math.random()*.018,a:.7+Math.random()*.3,burst:true});}}
+    function frame(t){if(reduced)return;const dt=Math.min(32,t-last||16);last=t;ctx.clearRect(0,0,w,h);for(let i=particles.length-1;i>=0;i--){const p=particles[i];if(p.burst){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vx*=.985;p.vy=p.vy*.985+.008*dt/16;p.life-=p.decay*dt/16;if(p.life<=0){particles.splice(i,1);continue;}ctx.fillStyle=document.documentElement.dataset.theme==='white'?`rgba(35,35,35,${p.life*p.a*.42})`:`rgba(245,244,230,${p.life*p.a})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill();}else{if(particleMode==='off'||particleMode==='burst'||intensity<=0)continue;p.y-=p.v*dt/16*intensity;p.x+=Math.sin(t*.0007+p.phase)*.18*intensity;p.phase+=p.tw*dt; if(p.y<-4){p.y=h+4;p.x=Math.random()*w;}const alpha=p.a*(.65+.35*Math.sin(p.phase));ctx.fillStyle=document.documentElement.dataset.theme==='white'?`rgba(40,40,40,${alpha*.28})`:palette[Math.floor(p.phase)%palette.length]+alpha+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}}
+      rafParticle=requestAnimationFrame(frame);}
+    resize();window.addEventListener('resize',resize,{passive:true});if(!reduced)rafParticle=requestAnimationFrame(frame);
+    const originalErase=window.__unused;
+    // 카운트다운 종료 직전과 지우개가 지나갈 때 작은 분필 가루 효과
+    const sceneEl=document.getElementById('scene');let wasWiping=false;
+    const observer=new MutationObserver(()=>{const now=sceneEl.classList.contains('wiping');if(now&&!wasWiping){addBurst(w*.5,h*.5,30);wasWiping=true;}if(!now)wasWiping=false;});observer.observe(sceneEl,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('beforeunload',()=>{cancelAnimationFrame(rafParticle);observer.disconnect();});
+  })();
+
+  function showFinish(){
+    if(finished)return;
+    finished=true;if(raf)cancelAnimationFrame(raf);
+    prefix.textContent='D-';number.textContent='1';
+    finishMessage.textContent=settings.finishText;ddaySub.textContent=settings.finishSub;
+    $('progressArea').style.display='none';
+    finishStage.style.display='flex';
+    finishMessage.style.opacity='0';ddaySub.style.opacity='0';
+    finishMessage.style.clipPath='inset(0 100% 0 0)';
+    if(settings.eraser){
+      // 제목/단위 등은 숨기고 숫자 줄만 독립된 지우기 영역으로 만듭니다.
+      counterWrap.classList.add('erase-target');
+      $('eraser').style.display='block';
+      scene.classList.add('wiping');
+      $('eraser').style.display='none';$('eraser').style.opacity='0';
+      counterWrap.style.webkitMask='url(#eraseMask)';counterWrap.style.mask='url(#eraseMask)';
+      requestAnimationFrame(()=>animateRealErase());
+      finishTimer=window.setTimeout(()=>{
+        counterWrap.style.display='none';
+        $('eraser').style.display='none';
+        scene.classList.add('is-finished');
+      },6100);
+    }else{
+      counterWrap.style.display='none';$('eraser').style.display='none';
+      scene.classList.add('is-finished');
+      finishMessage.style.clipPath='inset(0 0 0 0)';
+      finishMessage.style.opacity='1';ddaySub.style.opacity='1';
+    }
+    playBtn.textContent='▶ 다시 시작';
+  }
+  function showPreview(){if(raf)cancelAnimationFrame(raf);elapsedBeforePause=duration();showFinish();}
+  function fullscreenStart(){
+    closeSettings();
+    const begin=()=>{
+      if(countdownTimer)clearInterval(countdownTimer);
+      if(raf)cancelAnimationFrame(raf);
+      resetVisual();paused=true;
+      let n=3;startCount.textContent=String(n);startCount.style.display='flex';
+      countdownTimer=window.setInterval(()=>{
+        n--;
+        if(n>0){startCount.textContent=String(n);}
+        else{
+          clearInterval(countdownTimer);countdownTimer=0;
+          startCount.style.display='none';elapsedBeforePause=0;start();
+        }
+      },1000);
+    };
+    if(!document.fullscreenElement){
+      const req=scene.requestFullscreen?scene.requestFullscreen({navigationUI:'hide'}):document.documentElement.requestFullscreen();
+      Promise.resolve(req).then(begin).catch(()=>{status.textContent='전체화면을 지원하지 않는 브라우저입니다.';begin();});
+    }else if(scene.classList.contains('focus-mode')){
+      begin();
+    }else{
+      document.exitFullscreen().catch(()=>{});
+    }
+  }
+
+  $('startDay').addEventListener('input',e=>{$('startValue').textContent=e.target.value;});
+  $('startDay').addEventListener('change',e=>{settings.startDay=Number(e.target.value);save();restart();});
+  document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{
+    settings.preset=b.dataset.preset;settings.duration=presets[settings.preset].duration;
+    $('durationRange').value=settings.duration;$('durationNumber').value=settings.duration;$('durationValue').textContent=settings.duration;
+    document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('selected',x===b));
+    save();
+  }));
+  function setCustomDuration(value){
+    const n=Number(value);if(!Number.isFinite(n))return;
+    settings.duration=Math.max(1,Math.min(300,Math.round(n*2)/2));
+    $('durationRange').value=Math.min(180,settings.duration);$('durationNumber').value=settings.duration;$('durationValue').textContent=settings.duration;
+    document.querySelectorAll('.preset').forEach(b=>b.classList.remove('selected'));
+    save();restart();
+  }
+  $('durationRange').addEventListener('input',e=>{
+    const n=Number(e.target.value);$('durationNumber').value=n;$('durationValue').textContent=n;
+  });
+  $('durationRange').addEventListener('change',e=>setCustomDuration(e.target.value));
+  $('durationNumber').addEventListener('change',e=>setCustomDuration(e.target.value));
+  themeSelect.addEventListener('change',e=>applyTheme(e.target.value));
+  $('particleIntensity').addEventListener('input',e=>$('particleIntensityValue').textContent=e.target.value+'%');
+  $('applySettings').addEventListener('click',()=>{
+    settings.finishText=$('finishTextInput').value.trim()||'졸업 당일';
+    settings.finishSub=$('finishSubInput').value.trim();
+    settings.eraser=$('eraserToggle').checked;
+    settings.particleMode=$('particleMode').value;settings.particleIntensity=Number($('particleIntensity').value);
+    window.__setParticleSettings?.(settings.particleMode,settings.particleIntensity);
+    save();finishMessage.textContent=settings.finishText;ddaySub.textContent=settings.finishSub;
+    closeSettings();restart();
+  });
+  $('settingsBtn').addEventListener('click',openSettings);
+  $('closeSettings').addEventListener('click',closeSettings);
+  $('settingsShade').addEventListener('click',closeSettings);
+  $('playBtn').addEventListener('click',()=>{
+    if(finished){restart();return;}
+    if(!paused){elapsedBeforePause+=(performance.now()-startedAt)/1000;paused=true;if(raf)cancelAnimationFrame(raf);playBtn.textContent='▶ 재생';}
+    else start();
+  });
+  $('restartBtn').addEventListener('click',restart);
+  $('skipBtn').addEventListener('click',showPreview);
+  fsBtn.addEventListener('click',fullscreenStart);
+  document.addEventListener('fullscreenchange',()=>{
+    const full=Boolean(document.fullscreenElement);
+    scene.classList.toggle('focus-mode',full);
+    fsBtn.textContent=full?'✕ 전체화면 종료':'⛶ 전체화면 시작';
+    if(!full&&countdownTimer){clearInterval(countdownTimer);countdownTimer=0;startCount.style.display='none';paused=false;}
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||e.target.matches('input,select,button,textarea'))return;
+    if(e.code==='Space'){e.preventDefault();playBtn.click();}
+    if(e.code==='KeyR')restart();
+    if(e.code==='Escape')closeSettings();
+  });
+  syncSettings();applyTheme(settings.theme,false);window.__setParticleSettings?.(settings.particleMode||'both',settings.particleIntensity??100);resetVisual();start();
+})();
+</script>
+</body>
+</html>
